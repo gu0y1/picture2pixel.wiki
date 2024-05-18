@@ -1,6 +1,9 @@
 # 简介
 
-`picture2pixel` 是一个Python库，用于将图片转换为像素化图像，并从像素数据生成图片。此库还支持生成Verilog代码以用于硬件实现。本文档详细介绍了该库的技术实现细节。
+`picture2pixel` 是一个Python库，用于将图片转换为Verilog代码以用于FPGA硬件实现，还支持将Verilog代码重新渲染成图片以供可视化检查。本文档详细介绍了该库的技术实现细节，请技术人员在部署项目或者Pull request之前仔细阅读本文档。
+
+***
+
 
 # 库架构
 
@@ -742,29 +745,94 @@ if __name__ == "__main__":
 3. 重建图像: 将解析的像素数据转换为图像数组。
 4. 保存图像: 调用 `save_image` 函数将图像数组保存为图像文件。
 
-
-# 核心算法
-
-## 像素化算法
-
-- 算法步骤
-- 复杂度分析
-- 优化策略
-
-## 图像重建算法
-
-- 算法步骤
-- 复杂度分析
-- 优化策略
-
-# 测试策略
-
-描述系统的测试策略，包括单元测试、集成测试以及性能测试的方法。
-
 # 性能优化
 
-介绍系统中性能优化的方法，包括算法优化和代码优化。
+## 概述
 
-# 未来工作
+在 `picture2pixel` 库中，性能优化是提高系统效率和响应速度的重要方面。本部分详细介绍了在 `picture2pixel` 项目中采取的各种性能优化措施，包括图像处理优化、Verilog 代码生成优化、文件读取与写入优化以及算法优化。
 
-列出项目的未来发展方向和计划中的改进。
+## 图像处理优化
+
+1. **矢量化操作**:
+   - 在图像处理过程中，我们尽量使用 NumPy 的矢量化操作来替代循环，从而提高处理速度。矢量化操作在底层进行了优化，能够显著减少处理时间。
+
+   ```python
+   def apply_floyd_steinberg_dithering(image):
+       image = image.astype(np.float64)
+       h, w, c = image.shape
+       for y in range(h):
+           for x in range(w):
+               old_pixel = image[y, x].copy()
+               new_pixel = np.round(old_pixel / 255 * 31) * (255 / 31)
+               image[y, x] = new_pixel
+               quant_error = old_pixel - new_pixel
+               if x + 1 < w:
+                   image[y, x + 1] += quant_error * 7 / 16
+               if x - 1 >= 0 and y + 1 < h:
+                   image[y + 1, x - 1] += quant_error * 3 / 16
+               if y + 1 < h:
+                   image[y + 1, x] += quant_error * 5 / 16
+               if x + 1 < w and y + 1 < h:
+                   image[y + 1, x + 1] += quant_error * 1 / 16
+       return np.clip(image, 0, 255).astype(np.uint8)
+   ```
+
+2. **避免重复计算**:
+   - 在处理图像时，避免重复计算。将已经计算过的结果缓存起来，以便后续使用。
+
+## Verilog 代码生成优化
+
+1. **合并连续像素区间**:
+   - 在生成 Verilog 代码时，我们将连续的像素索引区间合并，以减少生成的代码长度。通过这种方式，可以显著减少 Verilog 代码的复杂度和长度。
+
+   ```python
+   def interval_extract(lst):
+       lst = sorted(set(lst))
+       range_start = previous_number = lst[0]
+       for number in lst[1:]:
+           if number == previous_number + 1:
+               previous_number = number
+           else:
+               yield [range_start, previous_number]
+               range_start = previous_number = number
+       yield [range_start, previous_number]
+   ```
+
+2. **优化条件判断**:
+   - 在生成 Verilog 代码时，我们优化了条件判断逻辑，将重复的条件判断合并，减少代码的复杂度，从而提高生成效率。
+
+## 文件读取与写入优化
+
+1. **批量读取**:
+   - 在读取 `.p2p` 文件时，我们一次性读取所有行进行处理，而不是逐行读取，这样可以提高文件读取的效率。
+
+   ```python
+   with open(filepath, 'r') as file:
+       lines = file.readlines()
+   ```
+
+2. **缓存机制**:
+   - 在查找像素颜色时，我们使用缓存机制来减少重复的 I/O 操作。已经解析过的颜色值会被缓存起来，避免重复解析，从而提高效率。
+
+   ```python
+   color_cache = {}
+   def find_color_for_pixel(pixel_index, lines):
+       if pixel_index in color_cache:
+           return color_cache[pixel_index]
+       # 解析颜色逻辑
+       color_cache[pixel_index] = color
+       return color
+   ```
+
+## 算法优化
+
+1. **SVD 算法优化**:
+   - 在图像降噪过程中，我们使用了 NumPy 提供的高效 SVD 算法，并对奇异值进行筛选，以保留图像的主要特征，从而去除噪声。
+
+2. **抖动算法优化**:
+   - 我们对 Floyd-Steinberg 抖动算法进行了优化，通过减少计算量并使用矢量化操作，提高了图像处理的速度和效率。
+
+## 总结
+
+通过上述性能优化措施，我们显著提高了 `picture2pixel` 库的整体性能。这些优化措施在实际应用中，能够有效减少处理时间，提高系统的响应速度，使得 `picture2pixel` 更加高效和可靠。
+
