@@ -1,28 +1,27 @@
-# 简介
+# Introduction
 
-`picture2pixel` 是一个Python库，用于将图片转换为Verilog代码以用于FPGA硬件实现，还支持将Verilog代码重新渲染成图片以供可视化检查。本文档详细介绍了该库的技术实现细节，请技术人员在部署项目或者Pull request之前仔细阅读本文档。
+`picture2pixel` is a Python library used to convert images into Verilog code for FPGA hardware implementation and to render Verilog code back into images for visual inspection. This document provides detailed technical implementation details of the library. Technical personnel should read this document carefully before deploying the project or making a pull request.
 
 ***
 
+# Library Architecture
 
-# 库架构
+`picture2pixel` consists of the following main modules:
 
-`picture2pixel` 由以下几个主要模块组成：
+- `convert2pixel`: Responsible for converting images into pixel data.
+  - [image_processing](#image_processing): Provides auxiliary functions for image processing.
+  - [verilog_generator](#verilog_generator): Generates Verilog code.
+- `convert2picture`: Responsible for generating images from pixel data.
 
-- `convert2pixel`: 负责将图片转换为像素数据。
-  - [image_processing](#image_processing): 提供图像处理的辅助功能。
-  - [verilog_generator](#verilog_generator): 生成Verilog代码。
-- `convert2picture`: 负责从像素数据生成图片。
-
-# 模块详解
+# Module Details
 
 ## convert2pixel
 
-### 概述
+### Overview
 
-`convert2pixel` 模块的主要功能是将输入图片转换为像素数据，并应用Floyd-Steinberg抖动算法进行处理，最终生成Verilog代码表示像素数据。
+The `convert2pixel` module's primary function is to convert input images into pixel data, apply the Floyd-Steinberg dithering algorithm, and ultimately generate Verilog code representing the pixel data.
 
-### 主要函数
+### Main Function
 
 ```python
 def picture_to_pixel(filename, width, height, svd_r, output_dir):
@@ -50,15 +49,15 @@ def picture_to_pixel(filename, width, height, svd_r, output_dir):
     return processed_image
 ```
 
-### 详细实现
+### Detailed Implementation
 
-> #### 处理图像
-> 请参阅 [image_processing](#image_processing) 模块的详细实现。
+> #### Process Image
+> Refer to the [image_processing](#image_processing) module for detailed implementation.
 
-> #### 生成Verilog代码
-> 请参阅 [verilog_generator](#verilog_generator) 模块的详细实现。
+> #### Generate Verilog Code
+> Refer to the [verilog_generator](#verilog_generator) module for detailed implementation.
 
-> #### 输出结果
+> #### Output Results
 > ```python
 > if output_dir == "0":
 >     print(verilog_code)
@@ -70,10 +69,10 @@ def picture_to_pixel(filename, width, height, svd_r, output_dir):
 >     with open(output_file, 'w') as f:
 >         f.write(verilog_code)
 > ```
-> - 如果`output_dir`为"0"，则将生成的Verilog代码打印到控制台。
-> - 否则，将代码保存到指定目录中的`.p2p`文件。
+> - If `output_dir` is "0", the generated Verilog code is printed to the console.
+> - Otherwise, the code is saved to a `.p2p` file in the specified directory.
 
-> #### 命令行接口
+> #### Command Line Interface
 > ```python
 > if __name__ == "__main__":
 >     parser = argparse.ArgumentParser(description="Convert picture to pixel data.")
@@ -90,15 +89,15 @@ def picture_to_pixel(filename, width, height, svd_r, output_dir):
 >     else:
 >         picture_to_pixel(args.filename, args.width, args.height, args.svd_r, args.output_dir)
 > ```
-> - 使用`argparse`库解析命令行参数，以便用户在命令行界面使用此脚本。
+> - Uses the `argparse` library to parse command line arguments, enabling users to run this script from the command line.
 
 ## image_processing
 
-### 概述
+### Overview
 
-`image_processing` 模块提供了一些图像处理的辅助功能，支持主要的转换功能。
+The `image_processing` module provides several auxiliary functions for image processing, supporting the primary conversion functions.
 
-### 主要函数
+### Main Functions
 
 ```python
 def process_image(filename, width, height, r):
@@ -135,23 +134,23 @@ def process_image(filename, width, height, r):
     return np.clip(reconstructed_image, 0, 255).astype(np.uint8)
 ```
 
-### 详细实现
+### Detailed Implementation
 
-> #### 加载与调整大小
+> #### Load and Resize Image
 > ```python
 > img = imageio.imread(filename)
 > img = np.array(Image.fromarray(img).resize((width, height)))
 > ```
-> - 使用`imageio`和`PIL`库加载并调整图像的大小。
+> - Uses `imageio` and `PIL` libraries to load and resize the image.
 
-> #### 颜色通道处理
+> #### Process Color Channels
 > ```python
 > if img.shape[2] == 4:
 >     img = img[:, :, :3]
 > ```
-> - 如果图像包含alpha通道，将其移除。
+> - Removes the alpha channel if present.
 
-> #### SVD降噪
+> #### SVD Denoising
 > ```python
 > if r == 0:
 >     return img
@@ -179,44 +178,44 @@ def process_image(filename, width, height, r):
 > 
 > return np.clip(reconstructed_image, 0, 255).astype(np.uint8)
 > ```
-> - 使用奇异值分解(SVD)进行图像降噪处理。
+> - Uses Singular Value Decomposition (SVD) for image denoising.
 >
-> ##### SVD降噪数学解释
+> ##### SVD Denoising Mathematical Explanation
 > 
-> 奇异值分解(SVD)是一种矩阵分解方法，用于将一个矩阵分解成三个矩阵的乘积。对于图像矩阵`A`，我们可以将其表示为：
+> Singular Value Decomposition (SVD) is a matrix factorization method used to decompose a matrix into three matrices. For an image matrix `A`, we can represent it as:
 > 
 > A = U * Σ * V^T
 > 
-> 其中：
-> - `U` 是一个正交矩阵，包含左奇异向量；
-> - `Σ` 是一个对角矩阵，包含奇异值；
-> - `V^T` 是 `V` 的转置，`V` 也是一个正交矩阵，包含右奇异向量。
+> where:
+> - `U` is an orthogonal matrix containing left singular vectors;
+> - `Σ` is a diagonal matrix containing singular values;
+> - `V^T` is the transpose of `V`, which is also an orthogonal matrix containing right singular vectors.
 > 
-> 图像矩阵的降噪可以通过将较小的奇异值归零来实现，从而保留图像的主要特征而去除噪声。具体步骤如下：
+> Image matrix denoising is achieved by zeroing out smaller singular values, thereby preserving the main features of the image while removing noise. The steps are as follows:
 > 
-> 1. 对图像矩阵 `A` 进行奇异值分解：
+> 1. Perform Singular Value Decomposition (SVD) on the image matrix `A`:
 > 
 >    A = U * Σ * V^T
 > 
->    在代码中实现为：
+>    In code:
 >    ```python
 >    U_R, S_R, Vt_R = np.linalg.svd(R_channel, full_matrices=False)
 >    U_G, S_G, Vt_G = np.linalg.svd(G_channel, full_matrices=False)
 >    U_B, S_B, Vt_B = np.linalg.svd(B_channel, full_matrices=False)
 >    ```
 > 
-> 2. 将奇异值矩阵 `Σ` 中较小的奇异值归零。这里的 `r` 参数用于指定保留的奇异值数量：
+> 2. Zero out the smaller singular values in the `Σ` matrix. The `r` parameter specifies the number of singular values to retain:
 >    ```python
 >    R_reconstructed = np.dot(U_R[:, :r], np.dot(np.diag(S_R[:r]), Vt_R[:r, :]))
 >    G_reconstructed = np.dot(U_G[:, :r], np.dot(np.diag(S_G[:r]), Vt_G[:r, :]))
 >    B_reconstructed = np.dot(U_B[:, :r], np.dot(np.diag(S_B[:r]), Vt_B[:r, :]))
 >    ```
 > 
-> 3. 使用修改后的奇异值矩阵重构图像矩阵：
+> 3. Reconstruct the image matrix using the modified singular value matrix:
 > 
 >    A' = U * Σ' * V^T
 > 
->    在代码中实现为：
+>    In code:
 >    ```python
 >    reconstructed_image = np.zeros(img.shape)
 >    reconstructed_image[:, :, 0] = R_reconstructed
@@ -225,9 +224,9 @@ def process_image(filename, width, height, r):
 >    return np.clip(reconstructed_image, 0, 255).astype(np.uint8)
 >    ```
 > 
-> 通过以上步骤，我们得到了一个降噪后的图像矩阵 `A'`，其保留了原始图像的主要特征，同时去除了大部分噪声。
+> Through these steps, we obtain a denoised image matrix `A'`, preserving the main features of the original image while removing most of the noise.
 
-> #### 应用 Floyd-Steinberg 抖动算法
+> #### Apply Floyd-Steinberg Dithering Algorithm
 > ```python
 > def apply_floyd_steinberg_dithering(image):
 >     image = image.astype(np.float64)
@@ -249,35 +248,35 @@ def process_image(filename, width, height, r):
 >     return np.clip(image, 0, 255).astype(np.uint8)
 > ```
 >
-> ##### Floyd-Steinberg 抖动算法数学解释
+> ##### Floyd-Steinberg Dithering Algorithm Mathematical Explanation
 > 
-> Floyd-Steinberg抖动算法是一种误差扩散算法，用于在图像转换过程中通过扩散量化误差来保持图像的视觉效果。具体来说，该算法使用以下数学公式：
+> The Floyd-Steinberg dithering algorithm is an error diffusion algorithm used to maintain the visual effect of an image during quantization by diffusing the quantization error. Specifically, the algorithm uses the following mathematical formula:
 > 
-> 假设 `I(x, y)` 是输入图像的像素值，`I'(x, y)` 是输出图像的像素值，`e(x, y)` 是在位置 `(x, y)` 处的误差。抖动过程如下：
+> Assuming `I(x, y)` is the input image pixel value, `I'(x, y)` is the output image pixel value, and `e(x, y)` is the error at position `(x, y)`. The dithering process is as follows:
 > 
-> 1. 量化误差计算:
+> 1. Quantization error calculation:
 >    ```
 >    e(x, y) = I(x, y) - I'(x, y)
 >    ```
 > 
-> 2. 将误差分配到邻近像素:
+> 2. Distribute the error to neighboring pixels:
 >    ```
 >    I(x+1, y)   += e(x, y) * 7/16
 >    I(x-1, y+1) += e(x, y) * 3/16
 >    I(x, y+1)   += e(x, y) * 5/16
 >    I(x+1, y+1) += e(x, y) * 1/16
 >    ```
->    其中，分数表示误差扩散的比例。
+>    where the fractions represent the proportion of the error diffusion.
 > 
-> 使用上述公式将当前像素的量化误差扩散到周围的像素，从而在整幅图像中分配和减少量化误差。这种方法可以有效地减少视觉伪影，使得量化后的图像更加接近原始图像的视觉效果。
+> Using the above formulas, the quantization error of the current pixel is distributed to the surrounding pixels, thereby distributing and reducing the quantization error across the entire image. This method effectively reduces visual artifacts, making the quantized image closer to the visual effect of the original image.
 
 ## verilog_generator
 
-### 概述
+### Overview
 
-`verilog_generator` 模块包含生成 Verilog 代码的功能，用于将像素数据转换为硬件实现的描述。
+The `verilog_generator` module contains functions to generate Verilog code, converting pixel data into hardware implementation descriptions.
 
-### 主要函数
+### Main Functions
 
 ```python
 def generate_verilog_code(pixels):
@@ -335,24 +334,24 @@ def generate_verilog_code(pixels):
     return verilog_code
 ```
 
-### 详细实现
+### Detailed Implementation
 
-> #### 颜色编码
-> - 每个像素的数据包含红、绿、蓝三个通道的值。我们将每个颜色通道的值转换为二进制表示，并组合成一个16位的二进制字符串表示颜色。
-> - 红色通道用5位二进制表示，每个值除以8。
-> - 绿色通道用6位二进制表示，每个值除以4。
-> - 蓝色通道用5位二进制表示，每个值除以8。
-> - 代码如下：
+> #### Color Encoding
+> - Each pixel's data contains red, green, and blue channel values. We convert each color channel value to a binary representation and combine them into a 16-bit binary string representing the color.
+> - The red channel is represented with 5 bits, each value divided by 8.
+> - The green channel is represented with 6 bits, each value divided by 4.
+> - The blue channel is represented with 5 bits, each value divided by 8.
+> - Code:
 > ```python
 > red = '{0:05b}'.format(data[0] // 8)
 > green = '{0:06b}'.format(data[1] // 4)
 > blue = '{0:05b}'.format(data[2] // 8)
 > ```
 
-> #### 颜色映射
-> - 我们使用字典 `binary` 来存储每个颜色对应的像素索引。
-> - 如果颜色不存在于字典中，则将其添加到字典中并初始化其像素索引列表。
-> - 代码如下：
+> #### Color Mapping
+> - We use a dictionary `binary` to store the pixel indices corresponding to each color.
+> - If the color is not in the dictionary, add it and initialize its pixel index list.
+> - Code:
 > ```python
 > if color not in binary:
 >     binary[color] = [pixel]
@@ -360,10 +359,10 @@ def generate_verilog_code(pixels):
 >     binary[color].append(pixel)
 > ```
 
-> #### 区间提取
-> - 为了减少 Verilog 代码的长度，我们将连续的像素索引合并为区间。
-> - `interval_extract` 函数用于从像素索引列表中提取连续的区间。
-> - 代码如下：
+> #### Interval Extraction
+> - To reduce the length of Verilog code, we merge continuous pixel indices into intervals.
+> - The `interval_extract` function is used to extract continuous intervals from the pixel index list.
+> - Code:
 > ```python
 > def interval_extract(lst):
 >     lst = sorted(set(lst))
@@ -378,10 +377,10 @@ def generate_verilog_code(pixels):
 >     yield [range_start, previous_number]
 > ```
 
-> #### 生成 Verilog 代码
-> - 我们为每个颜色生成 Verilog 代码。
-> - 如果颜色的像素索引列表有多个区间，则使用 `else if` 语句连接。
-> - 代码如下：
+> #### Generate Verilog Code
+> - We generate Verilog code for each color.
+> - If the pixel index list for a color has multiple intervals, connect them with `else if` statements.
+> - Code:
 > ```python
 > for i, color in enumerate(binary):
 >     if i != 0:
@@ -410,11 +409,11 @@ def generate_verilog_code(pixels):
 
 ## convert2picture
 
-### 概述
+### Overview
 
-`convert2picture` 模块包含从 `.p2p` 文件生成图片的功能。它解析 `.p2p` 文件中的像素数据，并将其转换为图像文件。
+The `convert2picture` module contains functions to generate images from `.p2p` files. It parses the pixel data in the `.p2p` file and converts it into an image file.
 
-### 主要函数
+### Main Functions
 
 ```python
 def parse_color(line):
@@ -529,9 +528,9 @@ if __name__ == "__main__":
     main(args.p2p_file, args.width, args.height, args.output_dir)
 ```
 
-### 详细实现
+### Detailed Implementation
 
-> #### 解析颜色
+> #### Parse Color
 > ```python
 > def parse_color(line):
 >     color_match = re.search(r"oled_data\s*=\s*16'b([01]{16});", line)
@@ -543,9 +542,9 @@ if __name__ == "__main__":
 >         return (red, green, blue)
 >     return None
 > ```
-> - 该函数解析Verilog代码行中的颜色数据，并将其转换为RGB值。
+> - This function parses the color data from a line of Verilog code and converts it to RGB values.
 
-> #### 查找像素颜色
+> #### Find Pixel Color
 > ```python
 > def find_color_for_pixel(pixel_index, lines):
 >     for line in lines:
@@ -564,9 +563,9 @@ if __name__ == "__main__":
 >                         return color
 >     return None  # Return None if no match is found
 > ```
-> - 该函数在`.p2p`文件中查找与指定像素索引匹配的颜色。
+> - This function searches the `.p2p` file for the color matching the specified pixel index.
 
-> #### 加载 `.p2p` 文件
+> #### Load `.p2p` File
 > ```python
 > def load_p2p_file(filepath, width, height):
 >     image_array = np.zeros((height, width, 3), dtype=np.uint8)
@@ -599,18 +598,18 @@ if __name__ == "__main__":
 > 
 >     return image_array, unfound_pixels
 > ```
-> - 该函数加载`.p2p`文件，并将其内容转换为图像数组，同时记录未找到颜色的像素。
+> - This function loads a `.p2p` file and converts its contents into an image array while recording pixels that did not have a matching color.
 
-> #### 保存图像
+> #### Save Image
 > ```python
 > def save_image(image_array, output_path):
 >     image = Image.fromarray(image_array)
 >     image.save(output_path)
 >     print(f"[ OK! ] Image saved to {output_path}")
 > ```
-> - 该函数将图像数组保存为图像文件。
+> - This function saves the image array as an image file.
 
-> #### 主函数
+> #### Main Function
 > ```python
 > def main(p2p_file, width, height, output_dir):
 >     # Check if the input file is a URL
@@ -660,101 +659,106 @@ if __name__ == "__main__":
 > 
 >     main(args.p2p_file, args.width, args.height, args.output_dir)
 > ```
-> - 主函数处理命令行参数，检查 `.p2p` 文件是否为 URL，调用上述函数完成从 `.p2p` 文件到图像的转换，并将图像保存到指定目录。
+> - The main function processes command line arguments, checks if the `.p2p` file is a URL, calls the above functions to convert the `.p2p` file into an image, and saves the image to the specified directory.
 
-# 数据流与处理流程
+# Data Flow and Processing Workflow
 
-## 概述
+## Overview
 
-在 `picture2pixel` 库中，数据流与处理流程主要包括以下几个步骤：
+In the `picture2pixel` library, the data flow and processing workflow mainly include the following steps:
 
-1. 图片加载与预处理
-2. 图像处理与降噪
-3. 像素数据生成
-4. Verilog 代码生成
-5. 像素数据解析与图像重建
+1. Image Loading and Preprocessing
+2. Image Processing and Denoising
+3. Pixel Data Generation
+4. Verilog Code Generation
+5. Pixel Data Parsing and Image Reconstruction
 
-## 流程详细描述
+## Detailed Workflow Description
 
-### 图片加载与预处理
+### Image Loading and Preprocessing
 
-在 `convert2pixel` 模块中，通过调用 `process_image` 函数，加载输入图片并调整其尺寸。该步骤的主要目的是确保输入图片的尺寸符合要求，并转换为灰度图像以便后续处理。
+In the `convert2pixel` module, the `process_image` function is called to load the input image and resize it. The main purpose of this step is to ensure that the size of the input image meets the requirements and is converted to a grayscale image for subsequent processing.
 
-### 图像处理与降噪
+### Image Processing and Denoising
 
-使用奇异值分解 (SVD) 对图像进行降噪处理。在 `process_image` 函数中，输入图像被分解为三个矩阵的乘积，并通过保留主要奇异值来去除噪声。降噪后的图像用于生成像素数据。
+Singular Value Decomposition (SVD) is used for image denoising. In the `process_image` function, the input image is decomposed into three matrices, and noise is removed by retaining the main singular values. The denoised image is used to generate pixel data.
 
-### 像素数据生成
+### Pixel Data Generation
 
-处理后的图像通过 `apply_floyd_steinberg_dithering` 函数进行抖动处理。该步骤通过扩散量化误差，使图像在减少颜色数量的同时保持视觉效果。处理后的图像被转换为像素数据。
+The processed image is dithered using the `apply_floyd_steinberg_dithering` function. This step maintains the visual effect of the image while reducing the number of colors by diffusing quantization errors. The processed image is converted into pixel data.
 
-### Verilog 代码生成
+### Verilog Code Generation
 
-在 `generate_verilog_code` 函数中，像素数据被转换为 Verilog 代码，以便硬件实现。该步骤将每个像素的颜色值转换为 Verilog 语句，并将其组合成完整的 Verilog 代码。
+In the `generate_verilog_code` function, the pixel data is converted into Verilog code for hardware implementation. This step converts the color values of each pixel into Verilog statements and combines them into a complete Verilog code.
 
-### 像素数据解析与图像重建
+### Pixel Data Parsing and Image Reconstruction
 
-在 `convert2picture` 模块中，通过解析 `.p2p` 文件中的像素数据，重建图像并保存为图像文件。具体流程如下：
+In the `convert2picture` module, the pixel data in the `.p2p` file is parsed to reconstruct the image and save it as an image file. The specific process is as follows:
 
-1. 解析 `.p2p` 文件中的颜色数据
-2. 查找每个像素的颜色
-3. 将颜色数据转换为图像数组
-4. 保存重建的图像
+1. Parse the color data in the `.p2p` file
+2. Find the color for each pixel
+3. Convert the color data into an image array
+4. Save the reconstructed image
 
-## 数据流示意图
+## Data Flow Diagram
 
 ```markdown
       +-------------------+
-      | 图片加载与预处理  |
+      | Image Loading and  |
+      | Preprocessing      |
       +--------+----------+
                |
                v
       +--------+----------+
-      | 图像处理与降噪    |
+      | Image Processing  |
+      | and Denoising     |
       +--------+----------+
                |
                v
       +--------+----------+
-      | 像素数据生成      |
+      | Pixel Data        |
+      | Generation        |
       +--------+----------+
                |
                v
       +--------+----------+
-      | Verilog 代码生成  |
+      | Verilog Code      |
+      | Generation        |
       +--------+----------+
                |
                v
       +--------+----------+
-      | 像素数据解析与重建|
+      | Pixel Data Parsing|
+      | and Reconstruction|
       +-------------------+
 ```
 
-## 模块间的数据流
+## Inter-module Data Flow
 
-### convert2pixel 模块
+### convert2pixel Module
 
-1. 图片加载与预处理: 调用 `process_image` 函数。
-2. 图像处理与降噪: 在 `process_image` 函数中使用 SVD 进行降噪处理。
-3. 像素数据生成: 调用 `apply_floyd_steinberg_dithering` 函数进行抖动处理。
-4. Verilog 代码生成: 调用 `generate_verilog_code` 函数生成 Verilog 代码。
+1. Image Loading and Preprocessing: Calls the `process_image` function.
+2. Image Processing and Denoising: Uses SVD for denoising in the `process_image` function.
+3. Pixel Data Generation: Calls the `apply_floyd_steinberg_dithering` function for dithering.
+4. Verilog Code Generation: Calls the `generate_verilog_code` function to generate Verilog code.
 
-### convert2picture 模块
+### convert2picture Module
 
-1. 解析 `.p2p` 文件: 调用 `load_p2p_file` 函数读取 `.p2p` 文件内容。
-2. 查找像素颜色: 在 `load_p2p_file` 函数中调用 `find_color_for_pixel` 函数查找每个像素的颜色。
-3. 重建图像: 将解析的像素数据转换为图像数组。
-4. 保存图像: 调用 `save_image` 函数将图像数组保存为图像文件。
+1. Parse `.p2p` File: Calls the `load_p2p_file` function to read the `.p2p` file content.
+2. Find Pixel Color: Calls the `find_color_for_pixel` function in the `load_p2p_file` function to find the color for each pixel.
+3. Reconstruct Image: Converts the parsed pixel data into an image array.
+4. Save Image: Calls the `save_image` function to save the image array as an image file.
 
-# 性能优化
+# Performance Optimization
 
-## 概述
+## Overview
 
-在 `picture2pixel` 库中，性能优化是提高系统效率和响应速度的重要方面。本部分详细介绍了在 `picture2pixel` 项目中采取的各种性能优化措施，包括图像处理优化、Verilog 代码生成优化、文件读取与写入优化以及算法优化。
+In the `picture2pixel` library, performance optimization is essential for improving system efficiency and responsiveness. This section provides a detailed description of the various performance optimization measures taken in the `picture2pixel` project, including image processing optimization, Verilog code generation optimization, file reading and writing optimization, and algorithm optimization.
 
-## 图像处理优化
+## Image Processing Optimization
 
-1. **矢量化操作**:
-   - 在图像处理过程中，我们尽量使用 NumPy 的矢量化操作来替代循环，从而提高处理速度。矢量化操作在底层进行了优化，能够显著减少处理时间。
+1. **Vectorized Operations**:
+   - During image processing, we use NumPy's vectorized operations instead of loops to improve processing speed. Vectorized operations are optimized at the lower level, significantly reducing processing time.
 
    ```python
    def apply_floyd_steinberg_dithering(image):
@@ -777,13 +781,13 @@ if __name__ == "__main__":
        return np.clip(image, 0, 255).astype(np.uint8)
    ```
 
-2. **避免重复计算**:
-   - 在处理图像时，避免重复计算。将已经计算过的结果缓存起来，以便后续使用。
+2. **Avoid Repeated Calculations**:
+   - During image processing, avoid repeated calculations by caching already computed results for later use.
 
-## Verilog 代码生成优化
+## Verilog Code Generation Optimization
 
-1. **合并连续像素区间**:
-   - 在生成 Verilog 代码时，我们将连续的像素索引区间合并，以减少生成的代码长度。通过这种方式，可以显著减少 Verilog 代码的复杂度和长度。
+1. **Merge Continuous Pixel Intervals**:
+   - During Verilog code generation, we merge continuous pixel index intervals to reduce the length of the generated code. This significantly reduces the complexity and length of the Verilog code.
 
    ```python
    def interval_extract(lst):
@@ -798,41 +802,40 @@ if __name__ == "__main__":
        yield [range_start, previous_number]
    ```
 
-2. **优化条件判断**:
-   - 在生成 Verilog 代码时，我们优化了条件判断逻辑，将重复的条件判断合并，减少代码的复杂度，从而提高生成效率。
+2. **Optimize Conditional Statements**:
+   - During Verilog code generation, we optimize the conditional logic by merging repeated conditional statements to reduce code complexity and improve generation efficiency.
 
-## 文件读取与写入优化
+## File Reading and Writing Optimization
 
-1. **批量读取**:
-   - 在读取 `.p2p` 文件时，我们一次性读取所有行进行处理，而不是逐行读取，这样可以提高文件读取的效率。
+1. **Batch Reading**:
+   - When reading a `.p2p` file, read all lines at once instead of reading line by line to improve file reading efficiency.
 
    ```python
    with open(filepath, 'r') as file:
        lines = file.readlines()
    ```
 
-2. **缓存机制**:
-   - 在查找像素颜色时，我们使用缓存机制来减少重复的 I/O 操作。已经解析过的颜色值会被缓存起来，避免重复解析，从而提高效率。
+2. **Caching Mechanism**:
+   - When searching for pixel colors, use a caching mechanism to reduce repeated I/O operations. Cached color values are reused, avoiding repeated parsing and improving efficiency.
 
    ```python
    color_cache = {}
    def find_color_for_pixel(pixel_index, lines):
        if pixel_index in color_cache:
            return color_cache[pixel_index]
-       # 解析颜色逻辑
+       # Parsing color logic
        color_cache[pixel_index] = color
        return color
    ```
 
-## 算法优化
+## Algorithm Optimization
 
-1. **SVD 算法优化**:
-   - 在图像降噪过程中，我们使用了 NumPy 提供的高效 SVD 算法，并对奇异值进行筛选，以保留图像的主要特征，从而去除噪声。
+1. **SVD Algorithm Optimization**:
+   - During image denoising, we use NumPy's efficient SVD algorithm and filter singular values to retain the main features of the image, thereby removing noise.
 
-2. **抖动算法优化**:
-   - 我们对 Floyd-Steinberg 抖动算法进行了优化，通过减少计算量并使用矢量化操作，提高了图像处理的速度和效率。
+2. **Dithering Algorithm Optimization**:
+   - We optimized the Floyd-Steinberg dithering algorithm by reducing the amount of computation and using vectorized operations to improve the speed and efficiency of image processing.
 
-## 总结
+## Summary
 
-通过上述性能优化措施，我们显著提高了 `picture2pixel` 库的整体性能。这些优化措施在实际应用中，能够有效减少处理时间，提高系统的响应速度，使得 `picture2pixel` 更加高效和可靠。
-
+Through the above performance optimization measures, we have significantly improved the overall performance of the `picture2pixel` library. These optimization measures effectively reduce processing time, improve system responsiveness, and make `picture2pixel` more efficient and reliable in practical applications.
