@@ -1,6 +1,4 @@
-# picture2pixel Wiki
-
-## 目录
+# 目录
 
 1. [简介](#简介)
 2. [系统架构](#系统架构)
@@ -17,11 +15,11 @@
 7. [性能优化](#性能优化)
 8. [未来工作](#未来工作)
 
-## 简介
+# 简介
 
 `picture2pixel` 是一个Python库，用于将图片转换为像素化图像，并从像素数据生成图片。此库还支持生成Verilog代码以用于硬件实现。本文档详细介绍了该库的技术实现细节。
 
-## 系统架构
+# 系统架构
 
 系统由以下几个主要模块组成：
 
@@ -30,15 +28,15 @@
   - `verilog_generator`: 生成Verilog代码。
 - `convert2picture`: 负责从像素数据生成图片。
 
-## 模块详解
+# 模块详解
 
-### convert2pixel
+## convert2pixel
 
-#### 概述
+### 概述
 
 `convert2pixel` 模块的主要功能是将输入图片转换为像素数据，并应用Floyd-Steinberg抖动算法进行处理，最终生成Verilog代码表示像素数据。
 
-#### 主要函数
+### 主要函数
 
 ```python
 def picture_to_pixel(filename, width, height, svd_r, output_dir):
@@ -66,7 +64,7 @@ def picture_to_pixel(filename, width, height, svd_r, output_dir):
     return processed_image
 ```
 
-#### 详细实现
+### 详细实现
 
 1. **处理图像**:
     ```python
@@ -121,13 +119,13 @@ def picture_to_pixel(filename, width, height, svd_r, output_dir):
     ```
     - 使用`argparse`库解析命令行参数，以便用户在命令行界面使用此脚本。
 
-### image_processing
+## image_processing
 
-#### 概述
+### 概述
 
 `image_processing`模块提供了一些图像处理的辅助功能，支持主要的转换功能。
 
-#### 主要函数
+### 主要函数
 
 ```python
 def process_image(filename, width, height, svd_r):
@@ -144,7 +142,7 @@ def process_image(filename, width, height, svd_r):
     return image_denoised
 ```
 
-#### 详细实现
+### 详细实现
 
 1. **加载与调整大小**:
     ```python
@@ -167,13 +165,13 @@ def process_image(filename, width, height, svd_r):
     ```
     - 使用奇异值分解(SVD)进行图像降噪处理。
 
-### verilog_generator
+## verilog_generator
 
-#### 概述
+### 概述
 
 `verilog_generator`模块包含生成Verilog代码的功能，用于硬件实现。
 
-#### 主要函数
+### 主要函数
 
 ```python
 def generate_verilog(pixels):
@@ -184,7 +182,7 @@ def generate_verilog(pixels):
     return verilog_code
 ```
 
-#### 详细实现
+### 详细实现
 
 1. **像素数据转换**:
     ```python
@@ -199,7 +197,7 @@ def generate_verilog(pixels):
     ```
     - 返回生成的Verilog代码。
 
-### convert2picture
+# convert2picture
 
 `convert2picture` 模块包含从像素数据生成图片的功能。
 
@@ -210,32 +208,32 @@ def generate_verilog(pixels):
 - 像素数据解析
 - 图像重建算法实现
 
-## 数据流与处理流程
+# 数据流与处理流程
 
 详细描述系统中的数据流动以及各个模块的处理流程。
 
-## 核心算法
+# 核心算法
 
-### 像素化算法
-
-- 算法步骤
-- 复杂度分析
-- 优化策略
-
-### 图像重建算法
+## 像素化算法
 
 - 算法步骤
 - 复杂度分析
 - 优化策略
 
-## 测试策略
+## 图像重建算法
+
+- 算法步骤
+- 复杂度分析
+- 优化策略
+
+# 测试策略
 
 描述系统的测试策略，包括单元测试、集成测试以及性能测试的方法。
 
-## 性能优化
+# 性能优化
 
 介绍系统中性能优化的方法，包括算法优化和代码优化。
 
-## 未来工作
+# 未来工作
 
 列出项目的未来发展方向和计划中的改进。
