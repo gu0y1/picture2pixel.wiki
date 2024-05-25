@@ -94,7 +94,7 @@ endmodule
 
 ## Detailed Implementation
 > ### Description  
-> This Verilog module, `flexible_clock_signal`, generates a slower clock signal (`slw_clk`) based on an input clock (`clk`) and a specified count value > > (`number`). The slower clock signal toggles its state after the input clock has cycled a specified number of times.
+> This Verilog module, `flexible_clock_signal`, generates a slower clock signal (`slw_clk`) based on an input clock (`clk`) and a specified count value as (`number`). The slower clock signal toggles its state after the input clock has cycled a specified number of times.
 
 > ### Ports
 > - **Inputs:**
