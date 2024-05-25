@@ -143,6 +143,30 @@ endmodule
 > ### Always Block for Frame Counting  
 > - The first `always` block is triggered on the positive edge of the `frame_rate` signal. This block is responsible for updating the `frame_count` register. 
 
+## Sammple Usage
+```verilog
+module frame_data(input frame_rate, input [12:0] pixel_index, output reg [15:0] oled_data);
+    reg [15:0] frame_count = 0;
+    parameter picture_total_count = 3;
+    
+    always @ (posedge frame_rate) begin
+        frame_count <= (frame_count == picture_total_count - 1) ? 0 : frame_count + 1;
+    end
+   
+    always @ (*) begin
+    /*
+    if (frame_count == 0) begin
+        //Put .p2p file for the first frame
+    end else if (frame_count == 1) begin
+        //Put .p2p file for the second frame
+    end else if (frame_count == 2) begin
+        //Put .p2p file for the third frame
+    end ........................
+    */
+    end
+
+endmodule
+```
 
 # Summary
 The `picture2pixel` module can be used in applications requiring display control on an FPGA, such as image processing or digital signage projects. It modularizes clock generation and display interfacing, making it reusable for different display timings and configurations.
