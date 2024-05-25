@@ -1,7 +1,7 @@
 # Top module: picture2pixel
 - Contains two parameters: `clk`***(one bit input for clock signal)*** and `JB`***(eight bit output for oled parameter).***
 
-## Module body
+## Module functions
 ```verilog
 module picture2pixel(input clk, output [7:0] JB);
     parameter basys3_clk_freq = 100_000_000;
@@ -76,7 +76,7 @@ endmodule
 
 # flexible_clock_signal module
 
-## Module Body
+## Module functions
 ```verilog
 module flexible_clock_signal(input clk, input [31:0] number, output reg slw_clk = 0);
 
@@ -107,7 +107,7 @@ endmodule
 
 # frame_data module
 
-## Module Body
+## Module functions
 ```verilog
 module frame_data(input frame_rate, input [12:0] pixel_index, output reg [15:0] oled_data);
     reg [15:0] frame_count = 0;
