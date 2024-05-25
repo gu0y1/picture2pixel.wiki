@@ -32,4 +32,5 @@ endmodule
 ```
 ## Detailed Implementation
 > **flexible_clock_signal**  
-> Refer to the [Module body](#Module body)
+> Refer to the [Module body]() module for detailed implementation
+
