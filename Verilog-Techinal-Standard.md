@@ -138,13 +138,13 @@ endmodule
 >   - `reg [15:0] oled_data`: This 16-bit register holds the output data for the OLED display.
 
 > ### Internal Registers  
-> - `reg [15:0] frame_count`: A 16-bit register to keep track of the current frame. It is initialized to 0.
+> `reg [15:0] frame_count`: A 16-bit register to keep track of the current frame. It is initialized to 0.
 
 > ### Parameters  
-> - `parameter picture_total_count = 3`: This parameter defines the total number of frames to cycle through.
+> `parameter picture_total_count = 3`: This parameter defines the total number of frames to cycle through.
 
 > ### Always Block for Frame Counting  
-> - The first `always` block is triggered on the positive edge of the `frame_rate` signal. This block is responsible for updating the `frame_count` register. 
+> The first `always` block is triggered on the positive edge of the `frame_rate` signal. This block is responsible for updating the `frame_count` register. 
 
 ## Sammple Usage
 ```verilog
