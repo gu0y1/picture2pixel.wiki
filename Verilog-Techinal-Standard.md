@@ -131,8 +131,8 @@ endmodule
 > ### Ports
 >
 > - **Inputs:**  
->  - `frame_rate`: This signal drives the frame update rate.
->  - `[12:0] pixel_index`: This 13-bit input specifies the index of the pixel currently being addressed.
+>     - `frame_rate`: This signal drives the frame update rate.
+>     - `[12:0] pixel_index`: This 13-bit input specifies the index of the pixel currently being addressed.
 >
 > - **Outputs:**  
 >   - `reg [15:0] oled_data`: This 16-bit register holds the output data for the OLED display.
