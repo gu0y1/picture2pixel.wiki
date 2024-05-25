@@ -1,5 +1,8 @@
+# Introduction
+The `picture2pixel` module is a Verilog design intended to drive an OLED display using a Basys 3 FPGA board. This design involves generating different clock signals to control the frame rate and pixel sampling for the display. Here's an overview of the components and functionality of the code:
+
 # Top module: picture2pixel
-- Contains two parameters: `clk`***(one bit input for clock signal)*** and `JB`***(eight bit output for oled parameter).***
+Contains two parameters: `clk`***(one bit input for clock signal)*** and `JB`***(eight bit output for oled parameter).***
 
 ## Module Functions
 ```verilog
@@ -130,7 +133,7 @@ endmodule
 > - **Inputs:**  
 >  - `frame_rate`: This signal drives the frame update rate.
 >  - `[12:0] pixel_index`: This 13-bit input specifies the index of the pixel currently being addressed.
-
+>
 > - **Outputs:**  
 >   - `reg [15:0] oled_data`: This 16-bit register holds the output data for the OLED display.
 
