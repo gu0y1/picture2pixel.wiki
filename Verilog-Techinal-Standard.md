@@ -32,7 +32,7 @@ endmodule
 ```
 ## Detailed Implementation
 > **flexible_clock_signal**  
-> Refer to the [flexible_clock_signal](flexible_clock_signal) module for detailed implementation.  
+> Refer to the [flexible_clock_signal](flexible_clock_signal module) module for detailed implementation.  
 
 > **Oled_Display**  
 > Refer to the [website](https://github.com/jhol/otl-icoboard-pmodoledrgb-demo/blob/master/fw/src/pmodoledrgb_controller.v#L30) for detailed implementation.
@@ -56,8 +56,20 @@ endmodule
 >   
 > reg reset = 0;
 > 
+> ```
+> - **Wires:**
+>   - `clk_param`: Calculated parameter for the frame rate clock divider.
+>   - `frame_begin`, `sending_pixels`, `sample_pixel`: Control signals for the OLED display.
+>   - `pixel_index_JB`: Index of the current pixel being processed.
+>   - `oled_data_JB`: Data for the current pixel.
+>   - `clk_25M`, `clk_6p25M`, `clk_frameRate`: Derived clock signals at different frequencies.
+> - **Registers:**
+> - `reset`: Reset signal for the OLED display.
+
+> **Clock Parameter Calculation**
+> ```
 > assign clk_param = (basys3_clk_freq / (frame_rate)) - 1;
 > ```
-> - `parameter basys3_clk_freq = 100_000_000` stands for 100MHz clk frequency.  
-> - `parameter frame_rate = VALUE` Users should specify their desired frame rate in `VALUE`.
-> - `wire frame_begin, sending_pixels, sample_pixel` 
+
+
+# flexible_clock_signal module
