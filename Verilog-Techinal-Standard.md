@@ -72,7 +72,7 @@ endmodule
 > - `reset`: Reset signal for the OLED display.
 
 > ### Clock Parameter Calculation
-> ```
+> ```verilog
 > assign clk_param = (basys3_clk_freq / (frame_rate)) - 1;
 > ```
 
