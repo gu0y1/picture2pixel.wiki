@@ -170,6 +170,3 @@ module frame_data(input frame_rate, input [12:0] pixel_index, output reg [15:0] 
 
 endmodule
 ```
-
-# Summary
-The `picture2pixel` module can be used in applications requiring display control on an FPGA, such as image processing or digital signage projects. It modularizes clock generation and display interfacing, making it reusable for different display timings and configurations.
