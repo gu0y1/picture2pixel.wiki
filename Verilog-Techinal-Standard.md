@@ -32,7 +32,7 @@ endmodule
 ```
 ## Detailed Implementation
 > **flexible_clock_signal**  
-> Refer to the [flexible_clock_signal](flexible_clock_signal module) module for detailed implementation.  
+> Refer to the [flexible_clock_signal](flexible_clock_signal-module) module for detailed implementation.  
 
 > **Oled_Display**  
 > Refer to the [website](https://github.com/jhol/otl-icoboard-pmodoledrgb-demo/blob/master/fw/src/pmodoledrgb_controller.v#L30) for detailed implementation.
