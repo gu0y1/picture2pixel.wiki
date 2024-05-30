@@ -1,4 +1,5 @@
-# Introduction
+![](https://www.comp.nus.edu.sg/~guoyi/project/picture2pixel/img/title.png)
+
 `picture2pixel` module is a Verilog design intended to drive an OLED display using a Basys 3 FPGA board. This design involves generating different clock signals to control the frame rate and pixel sampling for the display.
 
 # Top module: picture2pixel
