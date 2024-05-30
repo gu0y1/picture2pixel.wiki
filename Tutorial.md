@@ -1,7 +1,9 @@
 ![](https://www.comp.nus.edu.sg/~guoyi/project/picture2pixel/img/title.png)
 
+Welcome to the online tutorial for the Picture2Pixel project. This tutorial will guide you from installing dependencies to completing an exciting FPGA project. It is recommended to watch the video tutorial [video tutorial](https://comp.nus.edu.sg/~guoyi/project/picture2pixel/video/p2p_tutorial.mp4), and then use this online tutorial to implement your FPGA development with Picture2Pixel.
+
 # Stage 1: Install Dependencies
-## Installing Python (on Win 10)
+## Installing Python
 
 Before using the Picture2Pixel library, we need to install Python on your Windows 10 system. Here are the detailed installation steps:
 
