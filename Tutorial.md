@@ -1,3 +1,6 @@
+![](https://www.comp.nus.edu.sg/~guoyi/project/picture2pixel/img/title.png)
+
+# Stage 1: Install Dependencies
 ## Installing Python (on Win 10)
 
 Before using the Picture2Pixel library, we need to install Python on your Windows 10 system. Here are the detailed installation steps:
