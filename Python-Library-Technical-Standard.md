@@ -1,4 +1,4 @@
-# Introduction
+![](https://www.comp.nus.edu.sg/~guoyi/project/picture2pixel/img/title.png)
 
 `picture2pixel` is a Python library used to convert images into Verilog code for FPGA hardware implementation and to render Verilog code back into images for visual inspection. This document provides detailed technical implementation details of the library. Technical personnel should read this document carefully before deploying the project or making a pull request.
 
