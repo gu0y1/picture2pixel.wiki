@@ -27,7 +27,42 @@ Before using the Picture2Pixel library, we need to install Python on your Window
 
 At this point, Python is successfully installed on your Windows 10 system. Next, you can follow the steps in the online tutorial to learn how to use the Picture2Pixel library to create your FPGA project. It is recommended that you watch the video tutorial (5 minutes and 25 seconds) before reading the online tutorial to better understand the process.
 
-## Install Picture2pixel Python Library
+## Installing pip
+
+If you don't have pip installed on your system, follow these steps to install pip:
+
+1. **Download get-pip.py**:
+   - Open your browser and go to the [pip installation script page](https://bootstrap.pypa.io/get-pip.py).
+   - Right-click on the page and select "Save As..." to download the `get-pip.py` file to your computer.
+
+2. **Run get-pip.py**:
+   - Open the command prompt (press `Win + R`, type `cmd`, and press Enter).
+   - Navigate to the directory where you downloaded the `get-pip.py` file. For example, if you saved it to your Downloads folder, you would type:
+
+```
+cd %HOMEPATH%\Downloads
+```
+
+- Run the script by typing the following command and pressing Enter:
+
+```
+python get-pip.py
+```
+
+
+3. **Verify the installation**:
+- After the script completes, verify that pip is installed by typing the following command in the command prompt:
+
+```
+pip --version
+```
+
+- This command should display the version of pip that was installed, confirming that pip is now available on your system.
+
+With pip installed, you can now proceed to install the Picture2Pixel package or any other Python packages you need.
+
+
+## Installing Picture2pixel Python Library
 
 To use the Picture2Pixel library, you first need to install the package. Follow these steps to install Picture2Pixel using pip:
 
