@@ -9,9 +9,9 @@
 `picture2pixel` consists of the following main modules:
 
 - `convert2pixel`: Responsible for converting images into pixel data.
-  - [image_processing](#image_processing): Provides auxiliary functions for image processing.
-  - [verilog_generator](#verilog_generator): Generates Verilog code.
 - `convert2picture`: Responsible for generating images from pixel data.
+- `convert2mem`: Responsible for converting images into memory data.
+- `convert2image`: Responsible for generating images from memory data.
 
 # Module Details
 
@@ -72,24 +72,6 @@ def picture_to_pixel(filename, width, height, svd_r, output_dir):
 > - If `output_dir` is "0", the generated Verilog code is printed to the console.
 > - Otherwise, the code is saved to a `.p2p` file in the specified directory.
 
-> #### Command Line Interface
-> ```python
-> if __name__ == "__main__":
->     parser = argparse.ArgumentParser(description="Convert picture to pixel data.")
->     parser.add_argument("filename", type=str, help="Path to the input image file")
->     parser.add_argument("width", type=int, help="Width of the output pixel array")
->     parser.add_argument("height", type=int, help="Height of the output pixel array")
->     parser.add_argument("svd_r", type=int, help="SVD rank to use for image processing")
->     parser.add_argument("output_dir", type=str, help="Directory to save the output .p2p file or '0' to print to console")
-> 
->     args = parser.parse_args()
-> 
->     if not os.path.isfile(args.filename) and not args.filename.startswith("http"):
->         print(f"Error: The file {args.filename} does not exist.")
->     else:
->         picture_to_pixel(args.filename, args.width, args.height, args.svd_r, args.output_dir)
-> ```
-> - Uses the `argparse` library to parse command line arguments, enabling users to run this script from the command line.
 
 ## image_processing
 
@@ -477,7 +459,6 @@ def load_p2p_file(filepath, width, height):
 def save_image(image_array, output_path):
     image = Image.fromarray(image_array)
     image.save(output_path)
-    print(f"[ OK! ] Image saved to {output_path}")
 
 def main(p2p_file, width, height, output_dir):
     # Check if the input file is a URL
@@ -487,14 +468,7 @@ def main(p2p_file, width, height, output_dir):
             response = urlopen(p2p_file)
             with open(local_p2p_file, 'wb') as f:
                 f.write(response.read())
-            print(f"[ OK! ] Pixel data retrieved from {p2p_file} successfully.")
             p2p_file = local_p2p_file
-        except HTTPError as e:
-            print(f"[ ERR ] HTTP Error: {e.code} - {e.reason} for URL: {p2p_file}")
-            return
-        except URLError as e:
-            print(f"[ ERR ] URL Error: {e.reason} for URL: {p2p_file}")
-            return
 
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
@@ -506,11 +480,10 @@ def main(p2p_file, width, height, output_dir):
     save_image(image_array, output_path)
     
     if unfound_pixels:
-        print("\n[  !  ] Uncolored pixels found at:")
         for pixel in unfound_pixels:
             print(f"({pixel[0]}, {pixel[1]})")
     else:
-        print("[ OK! ] All pixels colored successfully.")
+        print("[ ^_^ ] All pixels colored successfully.")
     
     # Clean up the downloaded file if it was used
     if p2p_file == 'downloaded.p2p':
@@ -605,7 +578,6 @@ if __name__ == "__main__":
 > def save_image(image_array, output_path):
 >     image = Image.fromarray(image_array)
 >     image.save(output_path)
->     print(f"[ OK! ] Image saved to {output_path}")
 > ```
 > - This function saves the image array as an image file.
 
@@ -621,12 +593,6 @@ if __name__ == "__main__":
 >                 f.write(response.read())
 >             print(f"[ OK! ] Pixel data retrieved from {p2p_file} successfully.")
 >             p2p_file = local_p2p_file
->         except HTTPError as e:
->             print(f"[ ERR ] HTTP Error: {e.code} - {e.reason} for URL: {p2p_file}")
->             return
->         except URLError as e:
->             print(f"[ ERR ] URL Error: {e.reason} for URL: {p2p_file}")
->             return
 > 
 >     if not os.path.exists(output_dir):
 >         os.makedirs(output_dir)
@@ -638,11 +604,11 @@ if __name__ == "__main__":
 >     save_image(image_array, output_path)
 >     
 >     if unfound_pixels:
->         print("\n[  !  ] Uncolored pixels found at:")
+>         print("\n[ O_o ] Uncolored pixels found at:")
 >         for pixel in unfound_pixels:
 >             print(f"({pixel[0]}, {pixel[1]})")
 >     else:
->         print("[ OK! ] All pixels colored successfully.")
+>         print("[ ^_^ ] All pixels colored successfully.")
 >     
 >     # Clean up the downloaded file if it was used
 >     if p2p_file == 'downloaded.p2p':
@@ -672,6 +638,12 @@ In the `picture2pixel` library, the data flow and processing workflow mainly inc
 3. Pixel Data Generation
 4. Verilog Code Generation
 5. Pixel Data Parsing and Image Reconstruction
+
+OR
+
+1. Image Loading and Preprocessing
+2. Image Processing and Denoising
+3. Memory Data Generation
 
 ## Detailed Workflow Description
 
@@ -703,34 +675,38 @@ In the `convert2picture` module, the pixel data in the `.p2p` file is parsed to 
 ## Data Flow Diagram
 
 ```markdown
-      +-------------------+
-      | Image Loading and  |
-      | Preprocessing      |
-      +--------+----------+
-               |
-               v
-      +--------+----------+
-      | Image Processing  |
-      | and Denoising     |
-      +--------+----------+
-               |
-               v
-      +--------+----------+
-      | Pixel Data        |
-      | Generation        |
-      +--------+----------+
-               |
-               v
-      +--------+----------+
-      | Verilog Code      |
-      | Generation        |
-      +--------+----------+
-               |
-               v
-      +--------+----------+
-      | Pixel Data Parsing|
-      | and Reconstruction|
-      +-------------------+
+      +------------------------+
+      |  Image Loading and     |
+      |  Preprocessing         |
+      +-----------+------------+
+                  |
+                  v
+      +-----------+------------+
+      |  Image Processing and  |
+      |  Denoising             |
+      +-----------+------------+
+                  |
+        +---------+---------+
+        |                   |
+        v                   v
++---------------+     +--------------------+
+| Pixel Data    |     | Pixel Data         |
+| Generation    |     | Generation         |
++---------------+     | (Memory Data)      |
+        |             +--------------------+
+        v                     |
++-----------------+           v
+| Verilog Code    |     +-------------------------+
+| Generation      |     | Pixel Data Parsing      |
++-----------------+     | and Image Reconstruction|
+        |               +-------------------------+
+        v
++-------------------+
+| Pixel Data Parsing|
+| and Image         |
+| Reconstruction    |
++-------------------+
+
 ```
 
 ## Inter-module Data Flow
