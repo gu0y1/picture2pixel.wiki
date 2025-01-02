@@ -19,7 +19,7 @@
 
 ### Overview
 
-The `convert2pixel` module's primary function is to convert input images into pixel data, apply the Floyd-Steinberg dithering algorithm, and ultimately generate Verilog code representing the pixel data.
+The `convert2pixel` module's primary function is to convert input images into pixel data, apply the SVD Denoising method and the Floyd-Steinberg dithering algorithm, and ultimately generate Verilog code representing the pixel data.
 
 ### Main Function
 
@@ -633,17 +633,42 @@ if __name__ == "__main__":
 
 In the `picture2pixel` library, the data flow and processing workflow mainly include the following steps:
 
-1. Image Loading and Preprocessing
-2. Image Processing and Denoising
-3. Pixel Data Generation
-4. Verilog Code Generation
-5. Pixel Data Parsing and Image Reconstruction
+```markdown
+      +------------------------+
+      |  Image Loading and     |
+      |  Preprocessing         |
+      +-----------+------------+
+                  |
+                  v
+      +-----------+------------+
+      |  Image Processing and  |
+      |  Denoising             |
+      +-----------+------------+
+                  |
+  convert2pixel   |   convert2mem
+                  |
+        +---------+---------+
+        |                   |
+        v                   v
++---------------+     +--------------------+
+| Pixel Data    |     | Pixel Data         |
+| Generation    |     | Generation         |
++---------------+     | (Memory Data)      |
+        |             +--------------------+
+        v                     |
++---------------+             v
+| Verilog Code  |     +-------------------------+
+| Generation    |     | Pixel Data Parsing      |
++---------------+     | and Image Reconstruction|
+        |             +-------------------------+
+        v
++-------------------+
+| Pixel Data Parsing|
+| and Image         |
+| Reconstruction    |
++-------------------+
 
-OR
-
-1. Image Loading and Preprocessing
-2. Image Processing and Denoising
-3. Memory Data Generation
+```
 
 ## Detailed Workflow Description
 
@@ -671,43 +696,6 @@ In the `convert2picture` module, the pixel data in the `.p2p` file is parsed to 
 2. Find the color for each pixel
 3. Convert the color data into an image array
 4. Save the reconstructed image
-
-## Data Flow Diagram
-
-```markdown
-      +------------------------+
-      |  Image Loading and     |
-      |  Preprocessing         |
-      +-----------+------------+
-                  |
-                  v
-      +-----------+------------+
-      |  Image Processing and  |
-      |  Denoising             |
-      +-----------+------------+
-                  |
-        +---------+---------+
-        |                   |
-        v                   v
-+---------------+     +--------------------+
-| Pixel Data    |     | Pixel Data         |
-| Generation    |     | Generation         |
-+---------------+     | (Memory Data)      |
-        |             +--------------------+
-        v                     |
-+-----------------+           v
-| Verilog Code    |     +-------------------------+
-| Generation      |     | Pixel Data Parsing      |
-+-----------------+     | and Image Reconstruction|
-        |               +-------------------------+
-        v
-+-------------------+
-| Pixel Data Parsing|
-| and Image         |
-| Reconstruction    |
-+-------------------+
-
-```
 
 ## Inter-module Data Flow
 
