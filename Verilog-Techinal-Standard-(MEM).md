@@ -147,7 +147,7 @@ endmodule
 > ### Always Block for Frame Counting  
 > The first `always` block is triggered on the positive edge of the `frame_rate` signal. This block is responsible for updating the `frame_count` register. 
 
-## Sammple Usage
+## Sample Usage
 ```verilog
 module frame_data(input frame_rate, input [12:0] pixel_index, output reg [15:0] oled_data);
     reg [15:0] frame_count = 0;
