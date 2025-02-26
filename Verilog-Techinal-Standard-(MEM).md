@@ -118,8 +118,8 @@ module frame_data(input frame_rate, input [12:0] pixel_index, output reg [15:0] 
     parameter picture_total_count = 3;
 
     // Declaration of different ram output
-    // Declaration of enable input array
-    // Declaration of register enable array
+    // Declaration of enable input register
+    // Declaration of register enable register
 
     // Initialization of all single_port_ram modules
     
@@ -129,7 +129,17 @@ module frame_data(input frame_rate, input [12:0] pixel_index, output reg [15:0] 
    
     always @ (*) begin
         if (frame_count == 0) begin
-        // 
+        // Choose the correct enable input  bit
+        // Choose the correct register enable bit
+        // Choose the correct ram output
+        end else if (frame_count == 1) begin
+        ....
+        ....
+        ....
+        end
+        ...............
+        ...............
+        ...............
     end
 
 endmodule
