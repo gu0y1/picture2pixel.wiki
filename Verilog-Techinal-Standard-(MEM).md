@@ -116,13 +116,20 @@ endmodule
 module frame_data(input frame_rate, input [12:0] pixel_index, output reg [15:0] oled_data);
     reg [15:0] frame_count = 0;
     parameter picture_total_count = 3;
+
+    // Declaration of different ram output
+    // Declaration of enable input array
+    // Declaration of register enable array
+
+    // Initialization of all single_port_ram modules
     
     always @ (posedge frame_rate) begin
         frame_count <= (frame_count == picture_total_count - 1) ? 0 : frame_count + 1;
     end
    
     always @ (*) begin
-    // Put your .p2p file here ^_^   
+        if (frame_count == 0) begin
+        // 
     end
 
 endmodule
